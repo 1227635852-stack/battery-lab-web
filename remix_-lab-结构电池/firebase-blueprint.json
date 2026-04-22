@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "material": {
+      "title": "Material",
+      "description": "Standard material definition for simulation",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "purity": { "type": "number" },
+        "latticeType": { "type": "string" },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "authorId", "createdAt"]
+    },
+    "simulation": {
+      "title": "Simulation",
+      "description": "Record of a simulation run",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["queued", "running", "completed", "failed"] },
+        "progress": { "type": "number" },
+        "eta": { "type": "string" },
+        "nodes": { "type": "string" },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "authorId", "createdAt"]
+    },
+    "userProfile": {
+      "title": "User Profile",
+      "description": "Public user information",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["researcher", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/materials/{materialId}": {
+      "schema": "material",
+      "description": "Global material database"
+    },
+    "/simulations/{simId}": {
+      "schema": "simulation",
+      "description": "History of simulations"
+    },
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "User account mapping"
+    }
+  }
+}

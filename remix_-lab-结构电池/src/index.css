@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@100;300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-container: #ffffff;
+  --color-surface-container-low: #ffffff;
+  --color-surface-container-high: #f8fafc;
+  --color-surface-container-highest: #f1f5f9;
+  
+  --color-primary: #1a1a1a; /* Professional neutral primary */
+  --color-on-primary: #ffffff;
+  --color-primary-container: #f4f4f5;
+  
+  --color-secondary: #0a0a0a; /* Dark sidebar */
+  --color-secondary-container: #171717;
+  
+  --color-tertiary: #10b981;
+  
+  --color-on-surface: #0a0a0a;
+  --color-on-surface-variant: #525252;
+  
+  --color-outline: #e5e5e5;
+  --color-outline-variant: #a3a3a3;
+  
+  --color-error: #ef4444;
+  --color-error-container: #fee2e2;
+}
+
+@layer utilities {
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .primary-gradient {
+    background: linear-gradient(135deg, #1a1a1a 0%, #333333 100%);
+  }
+  .grid-bg {
+    background-image: radial-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+body {
+  @apply bg-background text-on-surface font-sans selection:bg-primary/20;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full;
+}

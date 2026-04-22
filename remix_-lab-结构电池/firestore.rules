@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isVerified() { return request.auth.token.email_verified == true; }
+
+    // User Profiles
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if false; // Deny broad profile scraping
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidUserProfile(incoming()) 
+                      && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role']);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['email', 'createdAt']) 
+        && data.email is string && data.email.size() < 100
+        && data.createdAt == request.time;
+    }
+
+    // Materials
+    match /materials/{materialId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isVerified() && isValidMaterial(incoming());
+      allow delete: if isOwner(existing().authorId);
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll(['name', 'authorId', 'createdAt'])
+        && data.name is string && data.name.size() <= 255
+        && data.authorId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // Simulations
+    match /simulations/{simId} {
+      allow read: if isOwner(resource.data.authorId);
+      allow create: if isSignedIn() && isValidSimulation(incoming());
+      allow update: if isOwner(existing().authorId) && isValidSimulation(incoming())
+                      && (
+                        // Case: Progress update
+                        incoming().diff(existing()).affectedKeys().hasOnly(['progress', 'status', 'eta'])
+                      );
+    }
+
+    function isValidSimulation(data) {
+      return data.keys().hasAll(['title', 'status', 'authorId', 'createdAt'])
+        && data.title is string && data.title.size() <= 255
+        && data.status in ['queued', 'running', 'completed', 'failed']
+        && data.authorId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+  }
+}
